@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monster Energy — Unleash The Beast</title>
+  <meta name="description" content="Monster Energy. Mango Loco Juice. A energia que você precisa para dominar qualquer desafio. Unleash the Beast.">
+  
+  <!-- Preconnect (BUG-017) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Fonts: Montserrat (closest to Monster's official Univers/Gotham style) + Oswald + Cormorant Garamond -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,600&display=swap" rel="stylesheet">
+  
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Favicon (Monster Green M) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚡%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       PRELOADER
+       ═══════════════════════════════════════════════════════ -->
+  <div class="preloader" id="preloader" role="status">
+    <img class="preloader__logo" src="assets/images/logo.png" alt="Monster Energy Logo">
+    <div class="preloader__bar-wrap">
+      <div class="preloader__bar" id="preloader-bar"></div>
+    </div>
+    <p class="preloader__text" id="preloader-text">CARREGANDO 0%</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       GRAIN OVERLAY
+       ═══════════════════════════════════════════════════════ -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FLOATING PILL NAVBAR
+       ═══════════════════════════════════════════════════════ -->
+  <nav class="pill-nav" role="navigation" aria-label="Navegação principal">
+    <a class="pill-nav__logo" href="#" aria-label="Monster Energy Home">
+      <img class="pill-nav__logo-img" src="assets/images/logo.png" alt="Monster Energy">
+    </a>
+
+    <div class="pill-nav__links">
+      <a class="pill-nav__link" href="#products">Produtos</a>
+      <a class="pill-nav__link" href="#benefits">Benefícios</a>
+      <a class="pill-nav__link" href="#lifestyle">Lifestyle</a>
+      <a class="pill-nav__link" href="#stats">A Marca</a>
+      <a class="pill-nav__link" href="#contact">Contato</a>
+    </div>
+
+    <div class="pill-nav__actions">
+      <button class="pill-nav__action-btn" id="search-btn" aria-label="Buscar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <button class="pill-nav__action-btn" id="cart-btn" aria-label="Carrinho de compras">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+        <span id="cart-badge" style="display:none">0</span>
+      </button>
+      <div class="pill-nav__burger" id="nav-burger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav Overlay -->
+  <div class="mobile-nav-overlay" id="mobile-nav-overlay">
+    <a class="mobile-nav-overlay__link" href="#products">Produtos</a>
+    <a class="mobile-nav-overlay__link" href="#benefits">Benefícios</a>
+    <a class="mobile-nav-overlay__link" href="#lifestyle">Lifestyle</a>
+    <a class="mobile-nav-overlay__link" href="#stats">A Marca</a>
+    <a class="mobile-nav-overlay__link" href="#contact">Contato</a>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SEARCH PANEL
+       ═══════════════════════════════════════════════════════ -->
+  <div class="search-panel" id="search-panel" style="position:fixed;top:0;left:0;right:0;z-index:9300;background:rgba(0,0,0,0.97);backdrop-filter:blur(30px);padding:80px 24px 40px;transform:translateY(-100%);transition:transform 0.5s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;align-items:center;">
+    <button id="search-close" aria-label="Fechar busca" style="position:absolute;top:20px;right:24px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,0.08);border:none;cursor:pointer;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <input id="search-input" type="text" placeholder="BUSCAR PRODUTOS..." aria-label="Buscar produtos" style="width:100%;max-width:600px;padding:16px 0;background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.15);color:white;font-family:'Montserrat',sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;outline:none;">
+    <style>.search-panel.open{transform:translateY(0) !important;}#search-input:focus{border-bottom-color:#95D600;}</style>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+       ═══════════════════════════════════════════════════════ -->
+  <main id="main-content">
+
+    <!-- ── HERO CANVAS (Frame Scrubbing) ────────────────── -->
+    <section class="hero-canvas-section" id="hero-canvas-section">
+      <div class="hero-canvas-wrap" id="hero-canvas-wrap">
+        <canvas id="hero-canvas"></canvas>
+        <div class="hero-overlay">
+          <!-- Text Block 1 (Initial) -->
+          <div class="hero-text-block" id="hero-text-1">
+            <h1 class="hero-headline">MONSTER</h1>
+            <p class="hero-headline__sub">Mango Loco Juice — A energia que você nunca sentiu</p>
+          </div>
+          
+          <!-- Text Block 2 (Scroll 1) -->
+          <div class="hero-text-block" id="hero-text-2">
+            <h2 class="hero-headline">SABOR TROPICAL</h2>
+            <p class="hero-headline__sub">Uma explosão de manga, laranja e pêssego</p>
+          </div>
+          
+          <!-- Text Block 3 (Scroll 2) -->
+          <div class="hero-text-block" id="hero-text-3">
+            <h2 class="hero-headline">160MG CAFEÍNA</h2>
+            <p class="hero-headline__sub">Performance máxima quando você mais precisa</p>
+          </div>
+          
+          <!-- Text Block 4 (Scroll 3) -->
+          <div class="hero-text-block" id="hero-text-4">
+            <h2 class="hero-headline">DESCUBRA</h2>
+            <p class="hero-headline__sub">O sabor que vai dominar o seu dia</p>
+          </div>
+
+          <div class="hero-scroll-cue">
+            <span class="hero-scroll-cue__text">Scroll</span>
+            <div class="hero-scroll-cue__arrow"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MANIFESTO TICKER ─────────────────────────────── -->
+    <section class="manifesto-ticker" aria-hidden="true">
+      <div class="manifesto-ticker__track">
+        <span class="manifesto-ticker__item manifesto-ticker__item--filled">MONSTER ENERGY</span>
+        <span class="manifesto-ticker__separator">⚡</span>
+        <span class="manifesto-ticker__item">UNLEASH THE BEAST</span>
+        <span class="manifesto-ticker__separator">⚡</span>
+        <span class="manifesto-ticker__item manifesto-ticker__item--filled">MANGO LOCO</span>
+        <span class="manifesto-ticker__separator">⚡</span>
+        <span class="manifesto-ticker__item">ENERGY DRINKS</span>
+        <span class="manifesto-ticker__separator">⚡</span>
+        <span class="manifesto-ticker__item manifesto-ticker__item--filled">MONSTER ENERGY</span>
+        <span class="manifesto-ticker__separator">⚡</span>
+        <span class="manifesto-ticker__item">UNLEASH THE BEAST</span>
+        <span class="manifesto-ticker__separator">⚡</span>
+        <span class="manifesto-ticker__item manifesto-ticker__item--filled">MANGO LOCO</span>
+        <span class="manifesto-ticker__separator">⚡</span>
+        <span class="manifesto-ticker__item">ENERGY DRINKS</span>
+        <span class="manifesto-ticker__separator">⚡</span>
+      </div>
+    </section>
+
+    <!-- ── PRODUCT INTRO ────────────────────────────────── -->
+    <section class="section section--dark product-intro" id="product-intro">
+      <div class="container">
+        <div class="product-intro__grid">
+          <div class="product-intro__image-wrap reveal-left">
+            <img class="product-intro__image" src="assets/images/product_mango_loco.png" alt="Monster Juice Mango Loco Can" loading="lazy">
+            <div class="product-intro__glow"></div>
+          </div>
+          <div class="product-intro__content reveal-right">
+            <span class="eyebrow">Novo Sabor</span>
+            <h2 class="section-headline">JUICE<br>MONSTER<br><span style="color:var(--color-monster-green)">MANGO LOCO</span></h2>
+            <p class="product-intro__desc">
+              Inspirado na tradição tropical latina, Juice Monster Mango Loco combina manga, laranja, pêssego e goiaba em uma explosão de sabor com a energia que só Monster pode oferecer. 160mg de cafeína, taurina, e a blend energética Monster em cada gole.
+            </p>
+            <div class="product-intro__features">
+              <span class="feature-pill">⚡ 160mg Cafeína</span>
+              <span class="feature-pill">🥭 Sabor Tropical</span>
+              <span class="feature-pill">🔋 Taurina + B-Vitamins</span>
+              <span class="feature-pill">🧊 473ml</span>
+            </div>
+            <div style="margin-top:40px;">
+              <button class="cta-btn" data-product-id="mango-loco">
+                COMPRAR AGORA
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PRODUCT GRID ─────────────────────────────────── -->
+    <section class="section section--dark-alt" id="products">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:var(--spacing-lg);">
+          <span class="eyebrow reveal-up">Lineup Completo</span>
+          <h2 class="section-headline reveal-up">ESCOLHA SEU<br><span style="color:var(--color-monster-green)">MONSTER</span></h2>
+        </div>
+
+        <div class="product-grid">
+          <!-- Card 1 -->
+          <div class="product-card">
+            <div class="product-card__image-wrap">
+              <img class="product-card__image" src="assets/frames/ezgif-frame-014.jpg" alt="Juice Monster Mango Loco" loading="lazy">
+            </div>
+            <div class="product-card__info">
+              <div class="product-card__name">Mango Loco</div>
+              <div class="product-card__price">R$ 12,90</div>
+              <div class="product-card__hover-bar"></div>
+            </div>
+            <button class="product-card__cta" data-product-id="mango-loco" aria-label="Adicionar Mango Loco ao carrinho">ADICIONAR</button>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="product-card">
+            <div class="product-card__image-wrap">
+              <img class="product-card__image" src="assets/frames/ezgif-frame-040.jpg" alt="Monster Ultra Paradise" loading="lazy">
+            </div>
+            <div class="product-card__info">
+              <div class="product-card__name">Ultra Paradise</div>
+              <div class="product-card__price">R$ 11,90</div>
+              <div class="product-card__hover-bar"></div>
+            </div>
+            <button class="product-card__cta" data-product-id="ultra-paradise" aria-label="Adicionar Ultra Paradise ao carrinho">ADICIONAR</button>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="product-card">
+            <div class="product-card__image-wrap">
+              <img class="product-card__image" src="assets/frames/ezgif-frame-080.jpg" alt="Monster Energy Original" loading="lazy">
+            </div>
+            <div class="product-card__info">
+              <div class="product-card__name">Original</div>
+              <div class="product-card__price">R$ 10,90</div>
+              <div class="product-card__hover-bar"></div>
+            </div>
+            <button class="product-card__cta" data-product-id="original" aria-label="Adicionar Original ao carrinho">ADICIONAR</button>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="product-card">
+            <div class="product-card__image-wrap">
+              <img class="product-card__image" src="assets/frames/ezgif-frame-100.jpg" alt="Monster Ultra Watermelon" loading="lazy">
+            </div>
+            <div class="product-card__info">
+              <div class="product-card__name">Ultra Watermelon</div>
+              <div class="product-card__price">R$ 11,90</div>
+              <div class="product-card__hover-bar"></div>
+            </div>
+            <button class="product-card__cta" data-product-id="ultra-watermelon" aria-label="Adicionar Ultra Watermelon ao carrinho">ADICIONAR</button>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="product-card">
+            <div class="product-card__image-wrap">
+              <img class="product-card__image" src="assets/frames/ezgif-frame-120.jpg" alt="Monster Pipeline Punch" loading="lazy">
+            </div>
+            <div class="product-card__info">
+              <div class="product-card__name">Pipeline Punch</div>
+              <div class="product-card__price">R$ 12,90</div>
+              <div class="product-card__hover-bar"></div>
+            </div>
+            <button class="product-card__cta" data-product-id="pipeline-punch" aria-label="Adicionar Pipeline Punch ao carrinho">ADICIONAR</button>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="product-card">
+            <div class="product-card__image-wrap">
+              <img class="product-card__image" src="assets/frames/ezgif-frame-140.jpg" alt="Monster Ultra Rosá" loading="lazy">
+            </div>
+            <div class="product-card__info">
+              <div class="product-card__name">Ultra Rosá</div>
+              <div class="product-card__price">R$ 11,90</div>
+              <div class="product-card__hover-bar"></div>
+            </div>
+            <button class="product-card__cta" data-product-id="ultra-rosa" aria-label="Adicionar Ultra Rosá ao carrinho">ADICIONAR</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── BENEFITS ─────────────────────────────────────── -->
+    <section class="section section--dark" id="benefits">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:var(--spacing-md);">
+          <span class="eyebrow reveal-up">Por Que Monster?</span>
+          <h2 class="section-headline reveal-up">A ENERGIA<br><span style="color:var(--color-monster-green)">QUE MOVE VOCÊ</span></h2>
+        </div>
+
+        <div class="benefits-grid">
+          <div class="benefit-card">
+            <div class="benefit-card__icon">
+              <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <h3 class="benefit-card__title">Energia Imediata</h3>
+            <p class="benefit-card__desc">Blend energético exclusivo Monster com cafeína, taurina, L-carnitina e vitaminas do complexo B para performance máxima.</p>
+          </div>
+
+          <div class="benefit-card">
+            <div class="benefit-card__icon">
+              <svg viewBox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <h3 class="benefit-card__title">Longa Duração</h3>
+            <p class="benefit-card__desc">Energia sustentada por horas sem crash. Formulação otimizada para manter seu foco e desempenho no pico.</p>
+          </div>
+
+          <div class="benefit-card">
+            <div class="benefit-card__icon">
+              <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            </div>
+            <h3 class="benefit-card__title">Sabor Incomparável</h3>
+            <p class="benefit-card__desc">Mais de 30 sabores únicos. De frutas tropicais a zero açúcar, tem um Monster perfeito para cada momento.</p>
+          </div>
+
+          <div class="benefit-card">
+            <div class="benefit-card__icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <h3 class="benefit-card__title">Lifestyle & Cultura</h3>
+            <p class="benefit-card__desc">Patrocinando os maiores atletas e eventos de esportes radicais, música e gaming do mundo. Monster é mais que energia.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PARALLAX BREAK ───────────────────────────────── -->
+    <section class="parallax-break">
+      <img class="parallax-break__img" src="assets/images/parallax_crowd.png" alt="Monster Energy Event" loading="lazy">
+      <div class="parallax-break__overlay"></div>
+      <div class="parallax-break__content">
+        <span class="eyebrow" style="color:var(--color-monster-green);">Monster Events</span>
+        <h2 class="parallax-break__headline reveal-up">VIVA A<br><span style="color:var(--color-monster-green)">EXPERIÊNCIA</span></h2>
+      </div>
+    </section>
+
+    <!-- ── PULL QUOTE ───────────────────────────────────── -->
+    <section class="section section--dark pull-quote">
+      <div class="container container--narrow">
+        <p class="pull-quote__text reveal-up">"Monster não é apenas uma bebida. É o combustível para quem recusa limites, desafia a gravidade e vive no limite da adrenalina."</p>
+        <p class="pull-quote__attribution reveal-up">— Monster Energy Co.</p>
+      </div>
+    </section>
+
+    <!-- ── STATS ────────────────────────────────────────── -->
+    <section class="section section--dark-alt" id="stats">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:var(--spacing-md);">
+          <span class="eyebrow reveal-up">Números Que Impressionam</span>
+          <h2 class="section-headline reveal-up">A FORÇA<br><span style="color:var(--color-monster-green)">MONSTER</span></h2>
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-item reveal-up">
+            <div class="stat-item__number" data-target="150" data-suffix="+">0</div>
+            <div class="stat-item__label">Países</div>
+          </div>
+          <div class="stat-item reveal-up">
+            <div class="stat-item__number" data-target="30" data-suffix="+">0</div>
+            <div class="stat-item__label">Sabores</div>
+          </div>
+          <div class="stat-item reveal-up">
+            <div class="stat-item__number" data-target="500" data-suffix="M+">0</div>
+            <div class="stat-item__label">Latas Vendidas / Ano</div>
+          </div>
+          <div class="stat-item reveal-up">
+            <div class="stat-item__number" data-target="1000" data-suffix="+">0</div>
+            <div class="stat-item__label">Atletas Patrocinados</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── LIFESTYLE GRID ───────────────────────────────── -->
+    <section class="section section--dark" id="lifestyle">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:var(--spacing-lg);">
+          <span class="eyebrow reveal-up">Lifestyle Monster</span>
+          <h2 class="section-headline reveal-up">ALÉM DA<br><span style="color:var(--color-monster-green)">ENERGIA</span></h2>
+        </div>
+
+        <div class="lifestyle-grid">
+          <div class="lifestyle-card reveal-scale">
+            <img class="lifestyle-card__img" src="assets/images/lifestyle_motocross.png" alt="Monster Energy Motocross" loading="lazy">
+            <div class="lifestyle-card__overlay">
+              <span class="lifestyle-card__label">Motocross</span>
+              <h3 class="lifestyle-card__title">Dominando as Trilhas</h3>
+            </div>
+          </div>
+
+          <div class="lifestyle-card reveal-scale">
+            <img class="lifestyle-card__img" src="assets/images/lifestyle_skateboard.png" alt="Monster Energy Skateboard" loading="lazy">
+            <div class="lifestyle-card__overlay">
+              <span class="lifestyle-card__label">Skate</span>
+              <h3 class="lifestyle-card__title">Ruas Sem Limites</h3>
+            </div>
+          </div>
+
+          <div class="lifestyle-card reveal-scale">
+            <img class="lifestyle-card__img" src="assets/images/lifestyle_surfing.png" alt="Monster Energy Surf" loading="lazy">
+            <div class="lifestyle-card__overlay">
+              <span class="lifestyle-card__label">Surf</span>
+              <h3 class="lifestyle-card__title">Montanha de Água</h3>
+            </div>
+          </div>
+
+          <div class="lifestyle-card reveal-scale">
+            <img class="lifestyle-card__img" src="assets/images/lifestyle_bmx.png" alt="Monster Energy BMX" loading="lazy">
+            <div class="lifestyle-card__overlay">
+              <span class="lifestyle-card__label">BMX</span>
+              <h3 class="lifestyle-card__title">Voando Alto</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MANIFESTO TICKER 2 ───────────────────────────── -->
+    <section class="manifesto-ticker" aria-hidden="true">
+      <div class="manifesto-ticker__track" style="animation-direction:reverse;">
+        <span class="manifesto-ticker__item manifesto-ticker__item--filled">ATHLETES</span>
+        <span class="manifesto-ticker__separator">🏆</span>
+        <span class="manifesto-ticker__item">GAMING</span>
+        <span class="manifesto-ticker__separator">🎮</span>
+        <span class="manifesto-ticker__item manifesto-ticker__item--filled">MUSIC</span>
+        <span class="manifesto-ticker__separator">🎸</span>
+        <span class="manifesto-ticker__item">MOTORSPORT</span>
+        <span class="manifesto-ticker__separator">🏁</span>
+        <span class="manifesto-ticker__item manifesto-ticker__item--filled">ATHLETES</span>
+        <span class="manifesto-ticker__separator">🏆</span>
+        <span class="manifesto-ticker__item">GAMING</span>
+        <span class="manifesto-ticker__separator">🎮</span>
+        <span class="manifesto-ticker__item manifesto-ticker__item--filled">MUSIC</span>
+        <span class="manifesto-ticker__separator">🎸</span>
+        <span class="manifesto-ticker__item">MOTORSPORT</span>
+        <span class="manifesto-ticker__separator">🏁</span>
+      </div>
+    </section>
+
+    <!-- ── FINAL CTA ────────────────────────────────────── -->
+    <section class="final-cta" id="final-cta">
+      <div class="final-cta__glow"></div>
+      <div class="container container--narrow" style="position:relative;z-index:2;">
+        <span class="eyebrow reveal-up">Pronto Para Sentir?</span>
+        <h2 class="section-headline section-headline--huge reveal-up">UNLEASH<br><span style="color:var(--color-monster-green)">THE BEAST</span></h2>
+        <p class="section-subline reveal-up" style="margin:24px auto 0;text-align:center;">A energia que alimenta os maiores atletas, gamers e músicos do mundo está a um clique de distância.</p>
+        <div style="margin-top:48px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;" class="reveal-up">
+          <button class="cta-btn" data-product-id="mango-loco">
+            COMPRAR MANGO LOCO
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <a class="cta-btn cta-btn--outline" href="#products">VER TODOS</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── EMAIL CAPTURE ────────────────────────────────── -->
+    <section class="email-capture" id="contact">
+      <div class="container" style="text-align:center;">
+        <span class="eyebrow reveal-up">Newsletter</span>
+        <h2 class="section-headline reveal-up" style="font-size:clamp(24px,4vw,40px);">RECEBA NOVIDADES<br><span style="color:var(--color-monster-green)">EM PRIMEIRA MÃO</span></h2>
+        <form class="email-capture__form reveal-up" id="email-form">
+          <input class="email-capture__input" type="email" placeholder="seu@email.com" aria-label="Seu endereço de e-mail" required>
+          <button class="cta-btn" type="submit">INSCREVER</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img class="footer-brand__logo" src="assets/images/logo.png" alt="Monster Energy">
+          <p class="footer-brand__text">Monster Energy Company. Unleash the Beast.® A energia que move atletas, gamers e artistas ao redor do mundo.</p>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col__title">Produtos</h4>
+          <a class="footer-col__link" href="#products">Monster Energy</a>
+          <a class="footer-col__link" href="#products">Monster Ultra</a>
+          <a class="footer-col__link" href="#products">Juice Monster</a>
+          <a class="footer-col__link" href="#products">Reign Total Body Fuel</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col__title">Empresa</h4>
+          <a class="footer-col__link" href="#">Sobre Nós</a>
+          <a class="footer-col__link" href="#">Carreiras</a>
+          <a class="footer-col__link" href="#">Imprensa</a>
+          <a class="footer-col__link" href="#">Contato</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col__title">Legal</h4>
+          <a class="footer-col__link" href="#">Política de Privacidade</a>
+          <a class="footer-col__link" href="#">Termos de Uso</a>
+          <a class="footer-col__link" href="#">Cookies</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-bottom__copy">&copy; 2026 Monster Beverage Corporation. Todos os direitos reservados.</p>
+        <div class="footer-bottom__socials">
+          <a class="footer-bottom__social" href="https://instagram.com/monsterenergy" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+          </a>
+          <a class="footer-bottom__social" href="https://twitter.com/monsterenergy" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X">
+            <svg viewBox="0 0 24 24"><path d="M4 4l6.5 8L4 20h2l5.5-6.8L16 20h4l-7-8.7L20 4h-2l-5 6.2L9 4H4z" fill="currentColor"/></svg>
+          </a>
+          <a class="footer-bottom__social" href="https://youtube.com/monsterenergy" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+            <svg viewBox="0 0 24 24"><path d="M22.54 6.42A2.78 2.78 0 0020.6 4.5C18.88 4 12 4 12 4s-6.88 0-8.6.5a2.78 2.78 0 00-1.94 1.92A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.4 19.5C5.12 20 12 20 12 20s6.88 0 8.6-.5a2.78 2.78 0 001.94-1.92A29 29 0 0023 12a29 29 0 00-.46-5.58z" fill="currentColor"/><path d="M9.75 15.02l5.75-3.27-5.75-3.27v6.54z" fill="black"/></svg>
+          </a>
+          <a class="footer-bottom__social" href="https://tiktok.com/@monsterenergy" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+            <svg viewBox="0 0 24 24"><path d="M16.6 5.82A4.28 4.28 0 0115.54 3h-3.09v12.4a2.59 2.59 0 01-2.59 2.59c-1.43 0-2.6-1.16-2.6-2.59s1.17-2.6 2.6-2.6c.28 0 .55.05.8.13v-3.12a5.73 5.73 0 00-.8-.06c-3.14 0-5.7 2.55-5.7 5.7 0 3.14 2.56 5.69 5.7 5.69s5.7-2.55 5.7-5.7V9.41A7.35 7.35 0 0019.56 11V7.91a4.28 4.28 0 01-2.96-2.09z" fill="currentColor"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════════════
+       CART DRAWER
+       ═══════════════════════════════════════════════════════ -->
+  <div class="cart-drawer-overlay" id="cart-overlay"></div>
+  <div class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Carrinho de Compras">
+    <div class="cart-drawer__header">
+      <h3 class="cart-drawer__title">Carrinho (<span id="cart-count">0</span>)</h3>
+      <button class="cart-drawer__close" id="cart-close" aria-label="Fechar carrinho">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="cart-drawer__body" id="cart-body">
+      <div class="cart-drawer__empty">
+        <svg class="cart-drawer__empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/>
+        </svg>
+        <p>Seu carrinho está vazio</p>
+      </div>
+    </div>
+    <div class="cart-drawer__footer">
+      <div class="cart-drawer__total">
+        <span>Total</span>
+        <span class="cart-drawer__total-value" id="cart-total">R$ 0,00</span>
+      </div>
+      <button class="cart-drawer__checkout" id="checkout-btn">FINALIZAR COMPRA</button>
+    </div>
+  </div>
+
+  <!-- Main JS -->
+  <script src="js/main.js"></script>
+</body>
+</html>
